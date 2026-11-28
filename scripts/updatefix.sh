@@ -39,9 +39,9 @@ to_settings() {
     python3 $U tap-text close >/dev/null 2>&1; sleep 2
     python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
     python3 $U centers > /tmp/c0.txt
-    set -- $(awk -v mx=$MX -v my=$MY '$1>mx && $2<my {print $1, $2; exit}' /tmp/c0.txt)
+    set -- $(awk -v mx=$((SW*3/4)) -v my=$((SH/6)) '$1>mx && $2<my {if ($1+0>=bx+0) {bx=$1; by=$2}} END {if (bx!="") print bx, by}' /tmp/c0.txt)
     [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
-    python3 $U tap-text "Settings"; sleep 3
+    python3 $U tap-text "Settings" || python3 $U tap-text "settings" x; sleep 3
     for k in $(seq 1 14); do
       T=$(texts)
       case "$T" in *"Check for updates"*) return 0;; esac
@@ -76,9 +76,9 @@ to_settings() {
   done
   python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
   python3 $U centers > /tmp/c0.txt
-  set -- $(awk -v mx=$MX -v my=$MY '$1>mx && $2<my {print $1, $2; exit}' /tmp/c0.txt)
+  set -- $(awk -v mx=$((SW*3/4)) -v my=$((SH/6)) '$1>mx && $2<my {if ($1+0>=bx+0) {bx=$1; by=$2}} END {if (bx!="") print bx, by}' /tmp/c0.txt)
   [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
-  python3 $U tap-text "Settings"; sleep 3
+  python3 $U tap-text "Settings" || python3 $U tap-text "settings" x; sleep 3
   for k in $(seq 1 14); do
     T=$(texts)
     case "$T" in *"Check for updates"*) return 0;; esac
