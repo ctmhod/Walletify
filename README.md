@@ -8,7 +8,8 @@ An offline money manager for Android. Your data stays on your device.
 
 ## Features
 - No Firebase, no crash reporting, no telemetry, no polls. The only network use is the optional exchange-rate download.
-- Error log in Settings (Copy and Clear), redacted, also records crashes. Nothing is sent anywhere.
+- About section in Settings: Check updates, Source code, Report issue, Contact developer.
+- Error log (Copy and Clear), redacted, also records crashes. It appears in Settings only when Developer options are on. Nothing is sent anywhere.
 - Its own application id (`com.ctmhod.walletify`), so it installs beside any other app.
 - Release APKs are split per CPU architecture, plus one universal APK.
 - Silver ribbon launcher icon with Android themed-icon (monochrome) support; black launch screen with the icon centered.
