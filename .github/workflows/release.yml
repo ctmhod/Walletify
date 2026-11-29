@@ -49,7 +49,7 @@ jobs:
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          New in v$VER: each About box in Settings (Check updates, Source code, Report issue, Contact developer) now has a small gray line under it saying what it does. Nothing else changed.
+          New in v$VER: on Home, when you scroll up, the balance in the top bar is no longer cut off, so the full number shows. The Error log row in Settings, About (only when Android Developer options are on) now has a small gray line under it saying what it does. Nothing else changed.
 
           Requires Android 10 (API 29) or newer.
 
