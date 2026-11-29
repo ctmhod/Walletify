@@ -410,11 +410,7 @@ private fun BoxWithConstraintsScope.UI(
 //        }
 
         item {
-            SettingsSectionDivider(text = stringResource(R.string.product))
-
-            Spacer(Modifier.height(12.dp))
-
-            SourceCode()
+            SettingsSectionDivider(text = "About")
 
             Spacer(Modifier.height(12.dp))
 
@@ -422,16 +418,7 @@ private fun BoxWithConstraintsScope.UI(
 
             Spacer(Modifier.height(12.dp))
 
-            ErrorLogButton()
-
-            Spacer(Modifier.height(12.dp))
-
-
-            HelpCenter()
-
-            Spacer(Modifier.height(12.dp))
-
-            Releases(nav = nav)
+            SourceCode()
 
             Spacer(Modifier.height(12.dp))
 
@@ -439,18 +426,11 @@ private fun BoxWithConstraintsScope.UI(
 
             Spacer(Modifier.height(12.dp))
 
-            val rootActivity = rootScreen()
-            RequestFeature {
-                rootActivity.openUrlInBrowser(Constants.URL_GITHUB_NEW_ISSUE)
-            }
+            ContactDeveloper()
 
             Spacer(Modifier.height(12.dp))
 
-            ContactSupport()
-
-            Spacer(Modifier.height(12.dp))
-
-            TCAndPrivacyPolicy()
+            ErrorLogButton()
         }
 
         item {
@@ -621,6 +601,16 @@ private fun CustomFeatures(
 
 @Composable
 private fun ErrorLogButton() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val devOptionsEnabled = remember {
+        android.provider.Settings.Global.getInt(
+            context.contentResolver,
+            android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
+            0
+        ) == 1
+    }
+    if (!devOptionsEnabled) return
+
     var show by remember { mutableStateOf(false) }
     SettingsDefaultButton(
         icon = R.drawable.ic_support,
@@ -629,7 +619,6 @@ private fun ErrorLogButton() {
         show = true
     }
     if (show) {
-        val context = androidx.compose.ui.platform.LocalContext.current
         var text by remember { mutableStateOf(ErrorLog.read()) }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { show = false },
@@ -697,7 +686,7 @@ private fun CheckForUpdates() {
 
     SettingsDefaultButton(
         icon = R.drawable.ic_refresh,
-        text = "Check for updates",
+        text = "Check updates",
         iconPadding = 8.dp,
     ) {
         // A tap while a check or download runs just re-opens its live state.
@@ -715,7 +704,7 @@ private fun CheckForUpdates() {
     if (s is UpdateManager.State.Idle) return
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { visible = false },
-        title = { Text("Check for updates") },
+        title = { Text("Check updates") },
         text = {
             Column {
                 when (s) {
@@ -796,21 +785,10 @@ private fun SourceCode() {
     val rootActivity = rootScreen()
     SettingsDefaultButton(
         icon = R.drawable.github_logo,
-        text = "Source code on GitHub",
+        text = "Source code",
         iconPadding = 10.dp,
     ) {
         rootActivity.openUrlInBrowser(Constants.URL_IVY_WALLET_REPO)
-    }
-}
-
-@Composable
-private fun HelpCenter() {
-    val uriHandler = LocalUriHandler.current
-    SettingsDefaultButton(
-        icon = R.drawable.ic_custom_education_m,
-        text = stringResource(R.string.help_center),
-    ) {
-        uriHandler.openUri(Constants.URL_HELP_CENTER)
     }
 }
 
@@ -819,7 +797,7 @@ private fun ReportBug() {
     val uriHandler = LocalUriHandler.current
     SettingsDefaultButton(
         icon = R.drawable.ic_vue_dev_arrow,
-        text = stringResource(R.string.report_bug),
+        text = "Report issue",
         iconPadding = 10.dp,
     ) {
         uriHandler.openUri(Constants.URL_GITHUB_NEW_ISSUE)
@@ -827,36 +805,13 @@ private fun ReportBug() {
 }
 
 @Composable
-private fun RequestFeature(
-    onClick: () -> Unit
-) {
-    SettingsDefaultButton(
-        icon = R.drawable.ic_custom_programming_m,
-        text = stringResource(R.string.request_a_feature),
-    ) {
-        onClick()
-    }
-}
-
-@Composable
-private fun ContactSupport() {
+private fun ContactDeveloper() {
     val rootActivity = rootScreen()
     SettingsDefaultButton(
         icon = R.drawable.ic_support,
-        text = stringResource(R.string.contact_support),
+        text = "Contact developer",
     ) {
         rootActivity.openUrlInBrowser(Constants.URL_IVY_TELEGRAM_INVITE)
-    }
-}
-
-@Composable
-private fun Releases(nav: Navigation) {
-    SettingsDefaultButton(
-        icon = R.drawable.ic_vue_money_tag,
-        text = stringResource(R.string.releases),
-        iconPadding = 8.dp
-    ) {
-        nav.navigateTo(ReleasesScreen)
     }
 }
 
@@ -1063,57 +1018,6 @@ private fun ExportCSV(
         iconPadding = 6.dp
     ) {
         onExportToCSV()
-    }
-}
-
-@Composable
-private fun TCAndPrivacyPolicy() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Spacer(Modifier.width(16.dp))
-
-        val uriHandler = LocalUriHandler.current
-
-        Text(
-            modifier = Modifier
-                .weight(1f)
-                .clip(UI.shapes.rFull)
-                .background(UI.colors.medium, UI.shapes.rFull)
-                .clickable {
-                    uriHandler.openUri(Constants.URL_TC)
-                }
-                .padding(vertical = 14.dp),
-            text = stringResource(R.string.terms_conditions),
-            style = UI.typo.c.style(
-                fontWeight = FontWeight.ExtraBold,
-                color = UI.colors.pureInverse,
-                textAlign = TextAlign.Center
-            )
-        )
-
-        Spacer(Modifier.width(12.dp))
-
-        Text(
-            modifier = Modifier
-                .weight(1f)
-                .clip(UI.shapes.rFull)
-                .background(UI.colors.medium, UI.shapes.rFull)
-                .clickable {
-                    uriHandler.openUri(Constants.URL_PRIVACY_POLICY)
-                }
-                .padding(vertical = 14.dp),
-            text = stringResource(R.string.privacy_policy),
-            style = UI.typo.c.style(
-                fontWeight = FontWeight.ExtraBold,
-                color = UI.colors.pureInverse,
-                textAlign = TextAlign.Center
-            )
-        )
-
-        Spacer(Modifier.width(16.dp))
     }
 }
 
