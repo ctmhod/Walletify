@@ -18,7 +18,6 @@ jobs:
       - name: build grids
         run: |
           cd art
-          ls -la
           mkdir -p grids
           i=0
           batch=()
@@ -26,25 +25,22 @@ jobs:
             batch+=("$f")
             if [ ${#batch[@]} -eq 6 ]; then
               i=$((i+1))
-              montage -label '%f' "${batch[@]}" -tile 2x3 -geometry +4+4 -background white "grids/grid-$(printf %02d $i).png"
+              montage -label '%f' "${batch[@]}" -tile 2x3 -geometry 540x1200+4+4 -background white "grids/grid-$(printf %02d $i).png"
               batch=()
             fi
           done
           if [ ${#batch[@]} -gt 0 ]; then
             i=$((i+1))
-            montage -label '%f' "${batch[@]}" -tile 2x3 -geometry +4+4 -background white "grids/grid-$(printf %02d $i).png"
+            montage -label '%f' "${batch[@]}" -tile 2x3 -geometry 540x1200+4+4 -background white "grids/grid-$(printf %02d $i).png"
           fi
           ls -la grids
       - name: bundle
         run: |
           cd art
-          zip -r /tmp/bundle.zip . -x '*.DS_Store'
+          zip -r /tmp/bundle.zip grids walk.log logcat.txt
           ls -la /tmp/bundle.zip
-      - name: upload
+      - name: emit
         run: |
-          echo "FILEIO_START"
-          curl -sS -F "file=@/tmp/bundle.zip" "https://file.io/?expires=1d" || true
-          echo "FILEIO_END"
-          echo "ZEROX_START"
-          curl -sS -F "file=@/tmp/bundle.zip" https://0x0.st || true
-          echo "ZEROX_END"
+          echo "B64_BEGIN"
+          base64 -w 76 /tmp/bundle.zip
+          echo "B64_END"
