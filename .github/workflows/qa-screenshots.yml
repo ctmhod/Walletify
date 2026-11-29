@@ -10,7 +10,8 @@ jobs:
     steps:
       - name: Download latest Walletify release APK (x86_64)
         run: |
-          URL=$(curl -s https://api.github.com/repos/ctmhod/Walletify/releases/latest | jq -r '.assets[] | select(.name | test("x86_64")) | .browser_download_url' | head -1)
+          URL=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ctmhod/Walletify/releases/latest | jq -r '.assets[] | select(.name | test("x86_64")) | .browser_download_url' | head -1)
+          test -n "$URL" 
           echo "APK: $URL"
           curl -sL -o /tmp/walletify.apk "$URL"
           ls -l /tmp/walletify.apk
