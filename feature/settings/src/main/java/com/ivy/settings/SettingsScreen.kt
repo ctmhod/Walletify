@@ -688,6 +688,7 @@ private fun CheckForUpdates() {
         icon = R.drawable.ic_refresh,
         text = "Check updates",
         iconPadding = 8.dp,
+        description = "Look for a newer version and install it",
     ) {
         // A tap while a check or download runs just re-opens its live state.
         when (state) {
@@ -787,6 +788,7 @@ private fun SourceCode() {
         icon = R.drawable.github_logo,
         text = "Source code",
         iconPadding = 10.dp,
+        description = "github.com/ctmhod/Walletify",
     ) {
         rootActivity.openUrlInBrowser(Constants.URL_IVY_WALLET_REPO)
     }
@@ -799,6 +801,7 @@ private fun ReportBug() {
         icon = R.drawable.ic_vue_dev_arrow,
         text = "Report issue",
         iconPadding = 10.dp,
+        description = "github.com/ctmhod/Walletify/issues",
     ) {
         uriHandler.openUri(Constants.URL_GITHUB_NEW_ISSUE)
     }
@@ -810,6 +813,7 @@ private fun ContactDeveloper() {
     SettingsDefaultButton(
         icon = R.drawable.ic_support,
         text = "Contact developer",
+        description = "@ctmhod on Telegram",
     ) {
         rootActivity.openUrlInBrowser(Constants.URL_IVY_TELEGRAM_INVITE)
     }
