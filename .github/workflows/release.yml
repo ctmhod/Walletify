@@ -49,7 +49,7 @@ jobs:
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          New in v$VER: Settings has one About section at the end (Check updates, Source code, Report issue, Contact developer). The error log shows only when Developer options are on. The launcher icon is the silver ribbon W.
+          New in v$VER: the W in the launcher icon is a little smaller, so it sits fully inside the round icon frame. Nothing else changed.
 
           Requires Android 10 (API 29) or newer.
 
