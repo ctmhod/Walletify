@@ -1,0 +1,48 @@
+name: relay
+on: workflow_dispatch
+permissions:
+  actions: read
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: walletify-screenshots
+          repository: ctmhod/Walletify
+          run-id: 46230466530
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: art
+      - name: build grids
+        run: |
+          cd art
+          ls -la
+          mkdir -p grids
+          i=0
+          batch=()
+          for f in shots/*.png; do
+            batch+=("$f")
+            if [ ${#batch[@]} -eq 6 ]; then
+              i=$((i+1))
+              montage -label '%f' "${batch[@]}" -tile 2x3 -geometry +4+4 -background white "grids/grid-$(printf %02d $i).png"
+              batch=()
+            fi
+          done
+          if [ ${#batch[@]} -gt 0 ]; then
+            i=$((i+1))
+            montage -label '%f' "${batch[@]}" -tile 2x3 -geometry +4+4 -background white "grids/grid-$(printf %02d $i).png"
+          fi
+          ls -la grids
+      - name: bundle
+        run: |
+          cd art
+          zip -r /tmp/bundle.zip . -x '*.DS_Store'
+          ls -la /tmp/bundle.zip
+      - name: upload
+        run: |
+          echo "FILEIO_START"
+          curl -sS -F "file=@/tmp/bundle.zip" "https://file.io/?expires=1d" || true
+          echo "FILEIO_END"
+          echo "ZEROX_START"
+          curl -sS -F "file=@/tmp/bundle.zip" https://0x0.st || true
+          echo "ZEROX_END"
