@@ -11,10 +11,11 @@ An offline money manager for Android. Your data stays on your device.
 - Error log in Settings (Copy and Clear), redacted, also records crashes. Nothing is sent anywhere.
 - Its own application id (`com.ctmhod.walletify`), so it installs beside any other app.
 - Release APKs are split per CPU architecture, plus one universal APK.
+- Silver ribbon launcher icon with Android themed-icon (monochrome) support; black launch screen with the icon centered.
 
 ## Screenshots
 
-Screenshots captured on an Android emulator for v0.1.52 with demo data; current release: v0.1.59.
+Screenshots captured on an Android emulator for v0.1.52 with demo data; current release: v0.1.60.
 
 <p align="center">
   <img src="docs/screenshots/01-onboarding-agree.png" width="200" alt="Onboarding: terms and offline account">
