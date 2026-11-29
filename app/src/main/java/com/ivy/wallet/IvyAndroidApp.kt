@@ -51,8 +51,11 @@ class IvyAndroidApp : Application(), Configuration.Provider,
         ErrorLog.init(this)
         Timber.plant(ErrorLogTree())
 
+        com.ivy.settings.UpdateManager.init(this)
+        com.ivy.settings.UpdateManager.purgeInstalled(BuildConfig.VERSION_NAME)
+
         if (BuildConfig.DEBUG) {
             Timber.plant(DebugTree())
         }
     }
-}
+    }
