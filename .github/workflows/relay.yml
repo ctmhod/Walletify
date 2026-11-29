@@ -10,7 +10,7 @@ jobs:
         with:
           name: walletify-screenshots
           repository: ctmhod/Walletify
-          run-id: 46230466530
+          run-id: 46237824527
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: art
       - name: install imagemagick
