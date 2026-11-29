@@ -53,6 +53,24 @@ object UpdateManager {
         if (!::appContext.isInitialized) appContext = context.applicationContext
     }
 
+    /**
+     * Called on every app launch. Deletes the cached APK of an update that is
+     * already installed (its tag matches the running version) plus leftover
+     * .part files, so the APK of a completed update is removed at the first
+     * launch after updating instead of lingering until the next download.
+     */
+    fun purgeInstalled(currentVersion: String) {
+        if (!::appContext.isInitialized) return
+        val installedApk = apkFor("v$currentVersion").name
+        var removed = 0
+        updatesDir().listFiles()?.forEach { f ->
+            if (f.name == installedApk || f.name.endsWith(".part")) {
+                if (f.delete()) removed++
+            }
+        }
+        if (removed > 0) log("startup cleanup: removed $removed cached update file(s)")
+    }
+
     private fun updatesDir(): File = File(appContext.cacheDir, "updates")
     private fun apkFor(tag: String): File = File(updatesDir(), "walletify-update-$tag.apk")
 
