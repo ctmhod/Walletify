@@ -615,6 +615,7 @@ private fun ErrorLogButton() {
     SettingsDefaultButton(
         icon = R.drawable.ic_support,
         text = "Error log",
+        description = "View, copy or clear recent app errors",
     ) {
         show = true
     }
