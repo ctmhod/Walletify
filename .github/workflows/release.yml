@@ -49,7 +49,7 @@ jobs:
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          New in v$VER: the in-app updater no longer starts duplicate downloads or jumps between update screens after a cancelled update, a finished download is reused instead of downloading again, and after you allow app installs the installer now opens by itself, once.
+          New in v$VER: the transfer sheet no longer shows a "Null" destination account before you pick one (it now says "Select"), and after an in-app update is installed the app deletes the downloaded APK from its cache instead of keeping it.
 
           Requires Android 10 (API 29) or newer.
 
