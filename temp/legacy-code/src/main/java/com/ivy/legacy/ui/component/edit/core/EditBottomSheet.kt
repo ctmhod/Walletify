@@ -406,7 +406,7 @@ private fun TransferRowMini(
         val fromColor = fromAccount?.color?.toComposeColor() ?: Ivy
         val fromContrastColor = findContrastTextColor(fromColor)
         IvyButton(
-            text = fromAccount?.name ?: "Null",
+            text = fromAccount?.name ?: "Select",
             iconStart = R.drawable.ic_accounts,
             backgroundGradient = Gradient.solid(fromColor),
             iconTint = fromContrastColor,
@@ -427,7 +427,7 @@ private fun TransferRowMini(
         val toColor = toAccount?.color?.toComposeColor() ?: Ivy
         val toContrastColor = findContrastTextColor(toColor)
         IvyButton(
-            text = toAccount?.name ?: "Null",
+            text = toAccount?.name ?: "Select",
             iconStart = R.drawable.ic_accounts,
             backgroundGradient = Gradient.solid(toColor),
             iconTint = toContrastColor,
