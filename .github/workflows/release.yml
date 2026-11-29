@@ -49,7 +49,7 @@ jobs:
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          New in v$VER: a refreshed launcher icon (silver ribbon W) at every density, with Android themed-icon support, and a black launch screen with the icon centered.
+          New in v$VER: the launcher icon now renders at its full approved brightness (the silver W looked too gray in v0.1.60 because of a packaging issue).
 
           Requires Android 10 (API 29) or newer.
 
