@@ -2221,49 +2221,6 @@ jobs:
             aAJ7Xoq4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20XCDIIaqj8AD+//STAAAAAAAA
         run: |
           mkdir -p "$(dirname 'app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp')" && echo "$B64" | tr -d ' \n' | base64 -d > 'app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp'
-      - name: write .github/workflows/release.yml (+0)
-        env:
-          B64: |
-            bmFtZTogUmVsZWFzZQpvbjoKICBwdXNoOgogICAgdGFnczogWyd2KiddCiAgd29ya2Zsb3dfZGlzcGF0Y2g6CnBlcm1pc3Npb25z
-            OgogIGNvbnRlbnRzOiB3cml0ZQpqb2JzOgogIGJ1aWxkOgogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgc3RlcHM6CiAg
-            ICAgIC0gdXNlczogYWN0aW9ucy9jaGVja291dEB2NAogICAgICAtIHVzZXM6IGFjdGlvbnMvc2V0dXAtamF2YUB2NAogICAgICAg
-            IHdpdGg6CiAgICAgICAgICBkaXN0cmlidXRpb246IHRlbXVyaW4KICAgICAgICAgIGphdmEtdmVyc2lvbjogJzIxJwogICAgICAt
-            IHVzZXM6IGdyYWRsZS9hY3Rpb25zL3NldHVwLWdyYWRsZUB2NAogICAgICAtIG5hbWU6IERlY29kZSBrZXlzdG9yZQogICAgICAg
-            IHJ1bjogZWNobyAiJHt7IHNlY3JldHMuS0VZU1RPUkVfQjY0IH19IiB8IGJhc2U2NCAtZCA+IHNpZ24uamtzCiAgICAgIC0gbmFt
-            ZTogQnVpbGQKICAgICAgICBlbnY6CiAgICAgICAgICBTSUdOSU5HX1NUT1JFX1BBU1NXT1JEOiAke3sgc2VjcmV0cy5LRVlTVE9S
-            RV9QQVNTV09SRCB9fQogICAgICAgICAgU0lHTklOR19LRVlfUEFTU1dPUkQ6ICR7eyBzZWNyZXRzLktFWVNUT1JFX1BBU1NXT1JE
-            IH19CiAgICAgICAgICBTSUdOSU5HX0tFWV9BTElBUzogd2FsbGV0aWZ5CiAgICAgICAgcnVuOiAuL2dyYWRsZXcgOmFwcDphc3Nl
-            bWJsZVJlbGVhc2UgLS1uby1kYWVtb24gLURvcmcuZ3JhZGxlLmp2bWFyZ3M9LVhteDRnCiAgICAgIC0gbmFtZTogUGFja2FnZSBh
-            bmQgdmVyaWZ5CiAgICAgICAgcnVuOiB8CiAgICAgICAgICBWRVI9JChncmVwICdedmVyc2lvbi1uYW1lJyBncmFkbGUvbGlicy52
-            ZXJzaW9ucy50b21sIHwgY3V0IC1kJyInIC1mMikKICAgICAgICAgIG1rZGlyIG91dAogICAgICAgICAgZm9yIGYgaW4gYXBwL2J1
-            aWxkL291dHB1dHMvYXBrL3JlbGVhc2UvKi5hcGs7IGRvCiAgICAgICAgICAgIG49JChiYXNlbmFtZSAiJGYiIC5hcGspCiAgICAg
-            ICAgICAgIGFiaT0ke24jYXBwLX07IGFiaT0ke2FiaSUtcmVsZWFzZX0KICAgICAgICAgICAgaWYgWyAiJGFiaSIgPSAidW5pdmVy
-            c2FsIiBdOyB0aGVuIGRlc3Q9IldhbGxldGlmeS12JFZFUi1hbGwtdW5pdmVyc2FsLmFwayI7IGVsc2UgZGVzdD0iV2FsbGV0aWZ5
-            LXYkVkVSLSRhYmkuYXBrIjsgZmkKICAgICAgICAgICAgY3AgIiRmIiAib3V0LyRkZXN0IgogICAgICAgICAgZG9uZQogICAgICAg
-            ICAgQUFQVD0kKGxzICRBTkRST0lEX0hPTUUvYnVpbGQtdG9vbHMvKi9hYXB0IHwgdGFpbCAtMSkKICAgICAgICAgIEFQS1NJR05F
-            Uj0kKGxzICRBTkRST0lEX0hPTUUvYnVpbGQtdG9vbHMvKi9hcGtzaWduZXIgfCB0YWlsIC0xKQogICAgICAgICAgZm9yIGYgaW4g
-            b3V0LyouYXBrOyBkbwogICAgICAgICAgICBlY2hvICI9PSAkZiAoJChzdGF0IC1jJXMgIiRmIikgYnl0ZXMpIgogICAgICAgICAg
-            ICAkQVBLU0lHTkVSIHZlcmlmeSAtLXByaW50LWNlcnRzICIkZiIgfCBncmVwIC1FICJTSEEtMjU2fFZlcmlmaWVzIgogICAgICAg
-            ICAgICAkQUFQVCBkdW1wIGJhZGdpbmcgIiRmIiB8IGdyZXAgLUUgIl5wYWNrYWdlfHNka1ZlcnNpb258bmF0aXZlLWNvZGUiCiAg
-            ICAgICAgICBkb25lCiAgICAgICAgICBlY2hvICJWRVI9JFZFUiIgPj4gJEdJVEhVQl9FTlYKICAgICAgLSBuYW1lOiBQdWJsaXNo
-            IHJlbGVhc2UKICAgICAgICBlbnY6CiAgICAgICAgICBHSF9UT0tFTjogJHt7IGdpdGh1Yi50b2tlbiB9fQogICAgICAgIHJ1bjog
-            fAogICAgICAgICAgVEFHPSR7R0lUSFVCX1JFRl9OQU1FOi12JFZFUn0KICAgICAgICAgIGNhdCA+IG5vdGVzLm1kIDw8Tk9URVMK
-            ICAgICAgICAgIFdhbGxldGlmeSB2JFZFUiwgYW4gb2ZmbGluZSBtb25leSBtYW5hZ2VyIGZvciBBbmRyb2lkLgoKICAgICAgICAg
-            IE5ldyBpbiB2JFZFUjogYSByZWZyZXNoZWQgbGF1bmNoZXIgaWNvbiAoc2lsdmVyIHJpYmJvbiBXKSBhdCBldmVyeSBkZW5zaXR5
-            LCB3aXRoIEFuZHJvaWQgdGhlbWVkLWljb24gc3VwcG9ydCwgYW5kIGEgYmxhY2sgbGF1bmNoIHNjcmVlbiB3aXRoIHRoZSBpY29u
-            IGNlbnRlcmVkLgoKICAgICAgICAgIFJlcXVpcmVzIEFuZHJvaWQgMTAgKEFQSSAyOSkgb3IgbmV3ZXIuCgogICAgICAgICAgU3Rh
-            cnQgd2l0aCAqKldhbGxldGlmeS12JFZFUi1hbGwtdW5pdmVyc2FsLmFwayoqICh3b3JrcyBvbiBldmVyeSBkZXZpY2UpLgogICAg
-            ICAgICAgU21hbGxlciBwZXItQ1BVIGJ1aWxkczogYXJtNjQtdjhhIChtb3N0IHBob25lcyBhbmQgdGFibGV0cyksIGFybWVhYmkt
-            djdhIChvbGRlciAzMi1iaXQgZGV2aWNlcyksIHg4NiBhbmQgeDg2XzY0IChlbXVsYXRvcnMpLgogICAgICAgICAgSWYgdGhlIGlu
-            c3RhbGwgZmFpbHMgd2l0aCAiQXBwIG5vdCBpbnN0YWxsZWQiLCB1bmluc3RhbGwgYW55IG9sZGVyIFdhbGxldGlmeSBidWlsZCBm
-            aXJzdCAoc2lnbmluZyBrZXkgbWF5IGRpZmZlcikuCiAgICAgICAgICBOT1RFUwogICAgICAgICAgZ2ggcmVsZWFzZSBjcmVhdGUg
-            IiRUQUciIFwKICAgICAgICAgICAgIm91dC9XYWxsZXRpZnktdiRWRVItYWxsLXVuaXZlcnNhbC5hcGsiIFwKICAgICAgICAgICAg
-            Im91dC9XYWxsZXRpZnktdiRWRVItYXJtNjQtdjhhLmFwayIgXAogICAgICAgICAgICAib3V0L1dhbGxldGlmeS12JFZFUi1hcm1l
-            YWJpLXY3YS5hcGsiIFwKICAgICAgICAgICAgIm91dC9XYWxsZXRpZnktdiRWRVIteDg2LmFwayIgXAogICAgICAgICAgICAib3V0
-            L1dhbGxldGlmeS12JFZFUi14ODZfNjQuYXBrIiBcCiAgICAgICAgICAgIC0tdGl0bGUgIldhbGxldGlmeSAkVEFHIiAtLW5vdGVz
-            LWZpbGUgbm90ZXMubWQK
-        run: |
-          mkdir -p "$(dirname '.github/workflows/release.yml')" && echo "$B64" | tr -d ' \n' | base64 -d > '.github/workflows/release.yml'
       - name: write app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp (+0)
         env:
           B64: |
