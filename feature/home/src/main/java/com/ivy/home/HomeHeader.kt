@@ -180,7 +180,6 @@ private fun HeaderStickyRow(
                     balance = balance,
                     shortenBigNumbers = true,
                     hiddenMode = hideBalance,
-                    doubleRowDisplay = true,
                 )
             }
         }
