@@ -704,10 +704,18 @@ private fun CheckForUpdates() {
     // No separate "ready" screen: once the APK is there, go straight to Android's installer
     // (or to the allow-installs step), exactly once per tap.
     val readyState = state
+    var askedPermission by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(readyState, visible) {
-        if (visible && readyState is UpdateManager.State.Ready && !readyState.needPermission) {
-            visible = false
-            (context as? android.app.Activity)?.let(UpdateManager::install)
+        if (readyState !is UpdateManager.State.Ready) askedPermission = false
+        if (visible && readyState is UpdateManager.State.Ready && !readyState.needPermission && !askedPermission) {
+            val act = context as? android.app.Activity
+            if (act != null && !UpdateChecker.canInstall(act)) {
+                // Not allowed yet: show a message with an Open settings button instead of forcing the settings screen open.
+                askedPermission = true
+            } else {
+                visible = false
+                act?.let(UpdateManager::install)
+            }
         }
     }
 
@@ -735,9 +743,9 @@ private fun CheckForUpdates() {
                     }
 
                     is UpdateManager.State.Ready -> Text(
-                        if (s.needPermission) {
-                            "Allow Walletify to install apps on the next screen. " +
-                                "The install starts by itself when you come back."
+                        if (s.needPermission || askedPermission) {
+                            "To install this update, allow Walletify to install apps. " +
+                                "Tap Open settings, turn it on, then come back. The install starts by itself."
                         } else {
                             "Ready to install"
                         }
@@ -763,7 +771,7 @@ private fun CheckForUpdates() {
                     onClick = {
                         (context as? android.app.Activity)?.let(UpdateManager::install)
                     }
-                ) { Text("Install") }
+                ) { Text(if (s.needPermission || askedPermission) "Open settings" else "Install") }
 
                 is UpdateManager.State.Failed -> androidx.compose.material3.TextButton(
                     onClick = {

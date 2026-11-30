@@ -105,11 +105,14 @@ if wait_for "Downloading update" 3; then
 else log "NOTE download finished before Cancel could be tested"; fi
 for i in $(seq 1 30); do
   T=$(texts)
-  case "$T" in *"Allow from this source"*|*"Do you want to"*|*"Allow Walletify"*) break;; esac
+  case "$T" in *"Open settings"*|*"Allow from this source"*|*"Do you want to"*|*"Allow Walletify"*) break;; esac
   sleep 3
 done
 snap update-downloaded
 case "$T" in
+  *"Open settings"*) log "PASS permission message with Open settings button (no settings screen forced open)"; snap update-permission-message
+     python3 $U tap-text "Open settings"; sleep 4; T=$(texts)
+     case "$T" in *"Allow from this source"*|*"unknown apps"*) log "PASS Open settings opens the allow-installs screen";; *) log "FAIL settings screen not opened";; esac;;
   *"Ready to install"*) log "FAIL a separate Ready screen is shown";;
   *"Allow from this source"*|*"Do you want to"*) log "PASS straight to Android (no Ready screen)";;
   *) log "FAIL did not reach the installer or permission screen";;
