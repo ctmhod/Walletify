@@ -11,6 +11,7 @@ adb logcat -c
 adb install -r "$APK" | tee "$OUT/install.txt"
 grep -q Success "$OUT/install.txt" || { log "INSTALL FAILED"; exit 1; }
 adb shell wm size 1080x2400; adb shell wm density 420
+SZ=$(adb shell wm size | grep -o "[0-9]*x[0-9]*" | tail -1); W=${SZ%x*}; H=${SZ#*x}; echo "screen $SZ" >> "$R"
 
 n=0
 snap() { n=$((n+1)); adb exec-out screencap -p > "$OUT/$(printf %02d $n)-$1.png"; echo "[$n $1]" >> "$OUT/screens.txt"; }
@@ -32,18 +33,18 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
     # top-right more menu, then Settings
     python3 $U centers > /tmp/c0.txt
-    set -- $(awk '$1>800 && $2<300 {print $1, $2; exit}' /tmp/c0.txt)
+    set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/8 {print $1, $2; exit}' /tmp/c0.txt)
     [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
     python3 $U tap-text "Settings"; sleep 3
     for k in $(seq 1 14); do
       T=$(texts)
       case "$T" in *"Check updates"*) return 0;; esac
-      adb shell input swipe 540 1700 540 900 350; sleep 1
+      adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*37/100)) 350; sleep 1
     done
     return 1;;
   esac
   python3 $U tap-first CheckBox >/dev/null 2>&1; sleep 1
-  for j in 1 2; do adb shell input swipe 540 1800 540 600 300; sleep 1; done
+  for j in 1 2; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1; done
   python3 $U tap-bottom >/dev/null 2>&1; sleep 5
   for k in $(seq 1 16); do
     T=$(texts)
@@ -52,7 +53,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     case "$T" in
       *"Offline account"*) python3 $U tap-text "Offline account"; sleep 4;;
       *"your name"*|*"What is your name"*) adb shell input text Demo; sleep 1; python3 $U tap-text Next || python3 $U tap-text Skip; sleep 3;;
-      *"Import backup file"*|*"Import CSV file"*) python3 $U tap-text "Start fresh" || { adb shell input swipe 300 1000 300 300 300; sleep 1; python3 $U tap-text "Start fresh" || python3 $U tap-bottom || adb shell input tap 540 2235; }; sleep 3;;
+      *"Import backup file"*|*"Import CSV file"*) python3 $U tap-text "Start fresh" || { adb shell input swipe $((W/2)) $((H/2)) $((W/2)) $((H/8)) 300; sleep 1; python3 $U tap-text "Start fresh" || python3 $U tap-bottom || adb shell input tap 540 2235; }; sleep 3;;
       *"Start fresh"*) python3 $U tap-text "Start fresh"; sleep 3;;
       *"currency"*) python3 $U tap-text "Set" || python3 $U tap-bottom; sleep 3;;
       *"Add accounts"*|*"Add categories"*) python3 $U tap-text "Skip"; sleep 3;;
@@ -62,14 +63,14 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
   python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
   # top-right more menu, then Settings
   python3 $U centers > /tmp/c0.txt
-  set -- $(awk '$1>800 && $2<300 {print $1, $2; exit}' /tmp/c0.txt)
+  set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/8 {print $1, $2; exit}' /tmp/c0.txt)
   [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
   python3 $U tap-text "Settings"; sleep 3
   # scroll until "Check updates" is visible
   for k in $(seq 1 14); do
     T=$(texts)
     case "$T" in *"Check updates"*) return 0;; esac
-    adb shell input swipe 540 1700 540 900 350; sleep 1
+    adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*37/100)) 350; sleep 1
   done
   return 1
 }
