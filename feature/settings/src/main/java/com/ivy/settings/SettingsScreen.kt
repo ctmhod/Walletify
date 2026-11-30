@@ -701,6 +701,16 @@ private fun CheckForUpdates() {
         visible = true
     }
 
+    // No separate "ready" screen: once the APK is there, go straight to Android's installer
+    // (or to the allow-installs step), exactly once per tap.
+    val readyState = state
+    androidx.compose.runtime.LaunchedEffect(readyState, visible) {
+        if (visible && readyState is UpdateManager.State.Ready && !readyState.needPermission) {
+            visible = false
+            (context as? android.app.Activity)?.let(UpdateManager::install)
+        }
+    }
+
     if (!visible) return
     val s = state
     if (s is UpdateManager.State.Idle) return
