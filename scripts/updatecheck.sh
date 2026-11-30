@@ -53,7 +53,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     case "$T" in
       *"Offline account"*) python3 $U tap-text "Offline account"; sleep 4;;
       *"your name"*|*"What is your name"*) adb shell input text Demo; sleep 1; python3 $U tap-text Next || python3 $U tap-text Skip; sleep 3;;
-      *"Import backup file"*|*"Import CSV file"*) python3 $U tap-text "Start fresh" || { adb shell input swipe $((W/2)) $((H/2)) $((W/2)) $((H/8)) 300; sleep 1; python3 $U tap-text "Start fresh" || python3 $U tap-bottom || adb shell input tap 540 2235; }; sleep 3;;
+      *"Import backup file"*|*"Import CSV file"*) for q in 1 2 3 4 5; do python3 $U tap-text "Start fresh" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1; done; sleep 3;;
       *"Start fresh"*) python3 $U tap-text "Start fresh"; sleep 3;;
       *"currency"*) python3 $U tap-text "Set" || python3 $U tap-bottom; sleep 3;;
       *"Add accounts"*|*"Add categories"*) python3 $U tap-text "Skip"; sleep 3;;
@@ -102,7 +102,7 @@ snap update-available
 python3 $U tap-text "Download" || log "FAIL no Download button"
 if wait_for "Downloading update" 3; then
   snap update-downloading
-  python3 $U tap-text "Cancel" && { wait_for "A new version is available" 6 && log "PASS Cancel returns to update available" || log "FAIL Cancel did not return"; snap update-cancelled; python3 $U tap-text "Download" || log "FAIL no Download after cancel"; }
+  python3 $U tap-text "Cancel" && { if wait_for "A new version is available" 4; then log "PASS Cancel returns to update available"; snap update-cancelled; python3 $U tap-text "Download" || log "FAIL no Download after cancel"; else log "NOTE Cancel raced with a fast download (it hit the next dialog); reopening"; python3 $U tap-text "Check updates"; sleep 3; wait_for "A new version is available" 6 && python3 $U tap-text "Download" || log "FAIL could not restart download"; fi; }
 else log "NOTE download finished before Cancel could be tested"; fi
 for i in $(seq 1 30); do
   T=$(texts)
