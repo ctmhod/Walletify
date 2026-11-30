@@ -33,7 +33,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
     # top-right more menu, then Settings
     python3 $U centers > /tmp/c0.txt
-    set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/8 {print $1, $2; exit}' /tmp/c0.txt)
+    set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/6 {print $1, $2; exit}' /tmp/c0.txt)
     [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
     python3 $U tap-text "Settings"; sleep 3
     for k in $(seq 1 14); do
@@ -63,7 +63,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
   python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
   # top-right more menu, then Settings
   python3 $U centers > /tmp/c0.txt
-  set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/8 {print $1, $2; exit}' /tmp/c0.txt)
+  set -- $(awk -v W=$W -v H=$H '$1>W*3/4 && $2<H/6 {print $1, $2; exit}' /tmp/c0.txt)
   [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
   python3 $U tap-text "Settings"; sleep 3
   # scroll until "Check updates" is visible
