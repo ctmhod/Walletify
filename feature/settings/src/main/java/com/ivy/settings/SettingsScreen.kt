@@ -724,7 +724,7 @@ private fun CheckForUpdates() {
     if (s is UpdateManager.State.Idle) return
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { visible = false },
-        title = { Text("Check updates") },
+        title = { Text(if ((s as? UpdateManager.State.Ready)?.let { it.needPermission || askedPermission } == true) "Allow installation" else "Check updates") },
         text = {
             Column {
                 when (s) {
@@ -744,8 +744,7 @@ private fun CheckForUpdates() {
 
                     is UpdateManager.State.Ready -> Text(
                         if (s.needPermission || askedPermission) {
-                            "To install this update, allow Walletify to install apps. " +
-                                "Tap Open settings, turn it on, then come back. The install starts by itself."
+                            "To install the update, allow Walletify to install other apps. Open Settings?"
                         } else {
                             "Ready to install"
                         }
@@ -771,7 +770,7 @@ private fun CheckForUpdates() {
                     onClick = {
                         (context as? android.app.Activity)?.let(UpdateManager::install)
                     }
-                ) { Text(if (s.needPermission || askedPermission) "Open settings" else "Install") }
+                ) { Text(if (s.needPermission || askedPermission) "Open Settings" else "Install") }
 
                 is UpdateManager.State.Failed -> androidx.compose.material3.TextButton(
                     onClick = {
@@ -791,7 +790,7 @@ private fun CheckForUpdates() {
             null
         } else {
             {
-                androidx.compose.material3.TextButton(onClick = { visible = false }) { Text("Close") }
+                androidx.compose.material3.TextButton(onClick = { visible = false }) { Text(if ((s as? UpdateManager.State.Ready)?.let { it.needPermission || askedPermission } == true) "Cancel" else "Close") }
             }
         },
     )
