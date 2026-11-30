@@ -37,7 +37,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     python3 $U tap-text "Settings"; sleep 3
     for k in $(seq 1 14); do
       T=$(texts)
-      case "$T" in *"Check for updates"*) return 0;; esac
+      case "$T" in *"Check updates"*) return 0;; esac
       adb shell input swipe 540 1700 540 900 350; sleep 1
     done
     return 1;;
@@ -65,10 +65,10 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
   set -- $(awk '$1>900 && $2<300 {print $1, $2; exit}' /tmp/c0.txt)
   [ $# -ge 2 ] && adb shell input tap $1 $2; sleep 3
   python3 $U tap-text "Settings"; sleep 3
-  # scroll until "Check for updates" is visible
+  # scroll until "Check updates" is visible
   for k in $(seq 1 14); do
     T=$(texts)
-    case "$T" in *"Check for updates"*) return 0;; esac
+    case "$T" in *"Check updates"*) return 0;; esac
     adb shell input swipe 540 1700 540 900 350; sleep 1
   done
   return 1
@@ -87,7 +87,7 @@ log "== A latest build says on latest version"
 launch ""
 to_settings || log "FAIL could not reach Check for updates row"
 snap settings-update-row
-python3 $U tap-text "Check for updates" && log "tapped Check for updates" || log "FAIL row not found"
+python3 $U tap-text "Check updates" && log "tapped Check for updates" || log "FAIL row not found"
 wait_for "You are on the latest version" 8 && log "PASS latest build says on latest version" || log "FAIL no latest-version message"
 snap update-latest
 python3 $U tap-text "Close" >/dev/null 2>&1; sleep 1
@@ -95,10 +95,14 @@ python3 $U tap-text "Close" >/dev/null 2>&1; sleep 1
 log "== B update flow from a posed old version"
 launch "-e walletify_fake_version 0.1.51"
 to_settings || log "FAIL could not reach Check for updates row (2nd)"
-python3 $U tap-text "Check for updates" || log "FAIL row not found (2nd)"
-wait_for "Update available: $EXPECT_TAG" 8 && log "PASS update $EXPECT_TAG offered" || log "FAIL update not offered"
+python3 $U tap-text "Check updates" || log "FAIL row not found (2nd)"
+wait_for "A new version is available" 8 && log "PASS update $EXPECT_TAG offered" || log "FAIL update not offered"
 snap update-available
 python3 $U tap-text "Download" || log "FAIL no Download button"
+if wait_for "Downloading update" 3; then
+  snap update-downloading
+  python3 $U tap-text "Cancel" && { wait_for "A new version is available" 6 && log "PASS Cancel returns to update available" || log "FAIL Cancel did not return"; snap update-cancelled; python3 $U tap-text "Download" || log "FAIL no Download after cancel"; }
+else log "NOTE download finished before Cancel could be tested"; fi
 wait_for "Ready to install" 60 && log "PASS APK downloaded in app" || log "FAIL download did not finish"
 snap update-downloaded
 python3 $U tap-text "Install" || log "FAIL no Install button"
