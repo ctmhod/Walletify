@@ -128,6 +128,7 @@ object UpdateManager {
             val res = UpdateChecker.download(update.assetUrl, part) { p ->
                 _state.value = State.Downloading(update, p)
             }
+            if (!isActive) return@launch // cancelled by the user: cancelDownload() already set the state
             _state.value = if (res.isSuccess) {
                 apk.delete()
                 if (part.renameTo(apk)) {
@@ -145,6 +146,16 @@ object UpdateManager {
                 State.Failed(update, wasDownload = true)
             }
         }
+    }
+
+    /** Tap on Cancel while downloading: stop, delete the partial file, offer the download again. */
+    fun cancelDownload() {
+        val s = _state.value as? State.Downloading ?: return
+        downloadJob?.cancel()
+        downloadJob = null
+        File(updatesDir(), apkFor(s.update.tag).name + ".part").delete()
+        log("download cancelled: ${s.update.tag}")
+        _state.value = State.Available(s.update)
     }
 
     /** Tap on Install: ask for the permission when needed, else install now. */

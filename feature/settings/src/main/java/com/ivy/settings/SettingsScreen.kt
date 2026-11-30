@@ -713,21 +713,10 @@ private fun CheckForUpdates() {
                     UpdateManager.State.Idle -> {}
                     UpdateManager.State.Checking -> Text("Checking for updates...")
                     UpdateManager.State.Latest -> Text("You are on the latest version")
-                    is UpdateManager.State.Available -> Text(
-                        "Update available: ${s.update.tag}" +
-                            if (s.update.sizeBytes > 0) {
-                                " (" + String.format(
-                                    java.util.Locale.US,
-                                    "%.1f",
-                                    s.update.sizeBytes / 1048576f
-                                ) + " MB)"
-                            } else {
-                                ""
-                            }
-                    )
+                    is UpdateManager.State.Available -> Text("A new version is available")
 
                     is UpdateManager.State.Downloading -> {
-                        Text("Downloading ${s.update.tag}... ${s.percent}%")
+                        Text("Downloading update... ${s.percent}%")
                         Spacer(Modifier.height(12.dp))
                         androidx.compose.material3.LinearProgressIndicator(
                             progress = { s.percent / 100f },
@@ -740,7 +729,7 @@ private fun CheckForUpdates() {
                             "Allow Walletify to install apps on the next screen. " +
                                 "The install starts by itself when you come back."
                         } else {
-                            "Ready to install ${s.update.tag}"
+                            "Ready to install"
                         }
                     )
 
@@ -773,11 +762,19 @@ private fun CheckForUpdates() {
                     }
                 ) { Text("Retry") }
 
+                is UpdateManager.State.Downloading -> androidx.compose.material3.TextButton(
+                    onClick = { UpdateManager.cancelDownload() }
+                ) { Text("Cancel") }
+
                 else -> {}
             }
         },
-        dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { visible = false }) { Text("Close") }
+        dismissButton = if (s is UpdateManager.State.Downloading) {
+            null
+        } else {
+            {
+                androidx.compose.material3.TextButton(onClick = { visible = false }) { Text("Close") }
+            }
         },
     )
 }
