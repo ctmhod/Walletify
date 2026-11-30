@@ -103,17 +103,22 @@ if wait_for "Downloading update" 3; then
   snap update-downloading
   python3 $U tap-text "Cancel" && { wait_for "A new version is available" 6 && log "PASS Cancel returns to update available" || log "FAIL Cancel did not return"; snap update-cancelled; python3 $U tap-text "Download" || log "FAIL no Download after cancel"; }
 else log "NOTE download finished before Cancel could be tested"; fi
-wait_for "Ready to install" 60 && log "PASS APK downloaded in app" || log "FAIL download did not finish"
+for i in $(seq 1 30); do
+  T=$(texts)
+  case "$T" in *"Allow from this source"*|*"Do you want to"*|*"Allow Walletify"*) break;; esac
+  sleep 3
+done
 snap update-downloaded
-python3 $U tap-text "Install" || log "FAIL no Install button"
-sleep 5
-T=$(texts)
+case "$T" in
+  *"Ready to install"*) log "FAIL a separate Ready screen is shown";;
+  *"Allow from this source"*|*"Do you want to"*) log "PASS straight to Android (no Ready screen)";;
+  *) log "FAIL did not reach the installer or permission screen";;
+esac
 case "$T" in
   *"Allow from this source"*)
     snap update-permission
     python3 $U tap-text "Allow from this source"; sleep 2
-    adb shell input keyevent 4; sleep 2
-    python3 $U tap-text "Install"; sleep 5;;
+    adb shell input keyevent 4; sleep 8;;
 esac
 snap update-installer
 T=$(texts)
