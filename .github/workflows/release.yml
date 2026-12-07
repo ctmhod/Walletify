@@ -30,8 +30,8 @@ jobs:
           for f in app/build/outputs/apk/release/*.apk; do
             n=$(basename "$f" .apk)
             abi=${n#app-}; abi=${abi%-release}
-            if [ "$abi" = "universal" ]; then dest="Walletify-v$VER-all-universal.apk"; else dest="Walletify-v$VER-$abi.apk"; fi
-            cp "$f" "out/$dest"
+            if [ "$abi" = "universal" ]; then continue; fi
+            cp "$f" "out/Walletify-v$VER-$abi.apk"
           done
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1)
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
@@ -53,12 +53,15 @@ jobs:
 
           Requires Android 10 (API 29) or newer.
 
-          Start with **Walletify-v$VER-all-universal.apk** (works on every device).
-          Smaller per-CPU builds: arm64-v8a (most phones and tablets), armeabi-v7a (older 32-bit devices), x86 and x86_64 (emulators).
+          Start with **Walletify-v$VER-arm64-v8a.apk** (fits nearly every phone).
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
+
+          Which APK should I install?
+          - arm64-v8a: most phones made from about 2017 onward. Start here.
+          - armeabi-v7a: older 32-bit phones.
+          - x86 / x86_64: emulators and some tablets.
           NOTES
           gh release create "$TAG" \
-            "out/Walletify-v$VER-all-universal.apk" \
             "out/Walletify-v$VER-arm64-v8a.apk" \
             "out/Walletify-v$VER-armeabi-v7a.apk" \
             "out/Walletify-v$VER-x86.apk" \
