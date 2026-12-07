@@ -77,14 +77,13 @@ object UpdateChecker {
                     }
                     if (update != null) break
                 }
-                // Fall back to the universal APK.
+                // Fall back to the single APK (new releases ship one file for every device)
+                // or an old universal file.
                 if (update == null) {
                     for (i in 0 until assets.length()) {
                         val a = assets.getJSONObject(i)
                         val n = a.optString("name", "")
-                        if (n.startsWith(ASSET_PREFIX) && n.endsWith(".apk") &&
-                            n.contains("universal")
-                        ) {
+                        if (n.startsWith(ASSET_PREFIX) && n.endsWith(".apk")) {
                             update = Update(
                                 tag = tag,
                                 assetName = n,

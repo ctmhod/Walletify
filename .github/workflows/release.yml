@@ -27,42 +27,32 @@ jobs:
         run: |
           VER=$(grep '^version-name' gradle/libs.versions.toml | cut -d'"' -f2)
           mkdir out
-          for f in app/build/outputs/apk/release/*.apk; do
-            n=$(basename "$f" .apk)
-            abi=${n#app-}; abi=${abi%-release}
-            if [ "$abi" = "universal" ]; then continue; fi
-            cp "$f" "out/Walletify-v$VER-$abi.apk"
-          done
+          test "$(ls app/build/outputs/apk/release/*.apk | wc -l)" = "1"
+          cp app/build/outputs/apk/release/*.apk "out/Walletify-v$VER.apk"
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1)
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          for f in out/*.apk; do
-            echo "== $f ($(stat -c%s "$f") bytes)"
-            $APKSIGNER verify --print-certs "$f" | grep -E "SHA-256|Verifies"
-            $AAPT dump badging "$f" | grep -E "^package|sdkVersion|native-code"
-          done
+          f="out/Walletify-v$VER.apk"
+          echo "== $f ($(stat -c%s "$f") bytes)"
+          $APKSIGNER verify --print-certs "$f" | grep -E "SHA-256|Verifies"
+          $AAPT dump badging "$f" | grep -E "^package|sdkVersion|native-code"
+          unzip -l "$f" | grep -E "lib/" | awk '{print $4}' | cut -d/ -f2 | sort | uniq -c
+          unzip -l "$f" | grep -c "lib/x86/" && exit 1 || true
           echo "VER=$VER" >> $GITHUB_ENV
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=${GITHUB_REF_NAME:-v$VER}
+          TAG=v$VER
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          New in v$VER: the Check updates dialog now uses the same plain wording in every app: "You are on the latest version", "A new version is available", "Downloading update... N%" with a Cancel button, and "Ready to install". Nothing else changed.
+          One APK for every device: Walletify-v$VER.apk.
+
+          New in v$VER: Walletify now ships as a single APK that installs on phones, tablets and emulators (arm64-v8a, armeabi-v7a and x86_64). There are no per-processor files any more. Nothing else changed.
 
           Requires Android 10 (API 29) or newer.
-
-          Start with **Walletify-v$VER-arm64-v8a.apk** (fits nearly every phone).
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
-
-          Which APK should I install?
-          - arm64-v8a: most phones made from about 2017 onward. Start here.
-          - armeabi-v7a: older 32-bit phones.
-          - x86_64: emulators and some tablets.
           NOTES
-          gh release create "$TAG" \
-            "out/Walletify-v$VER-arm64-v8a.apk" \
-            "out/Walletify-v$VER-armeabi-v7a.apk" \
-            "out/Walletify-v$VER-x86_64.apk" \
-            --title "Walletify $TAG" --notes-file notes.md
+          sed -i 's/^ *//' notes.md
+          gh release create "$TAG" "out/Walletify-v$VER.apk" --target main --title "Walletify $TAG" --notes-file notes.md
+          test "$(gh release view "$TAG" --json assets --jq '.assets|length')" = "1"
