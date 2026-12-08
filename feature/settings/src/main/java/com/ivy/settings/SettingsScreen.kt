@@ -750,13 +750,35 @@ private fun CheckForUpdates() {
                         }
                     )
 
-                    is UpdateManager.State.Failed -> Text(
-                        if (s.wasDownload) {
-                            "Download failed. Check your connection and try again."
-                        } else {
-                            "Could not check for updates. Check your connection and try again."
-                        }
-                    )
+                    is UpdateManager.State.Failed -> androidx.compose.foundation.layout.Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            if (s.wasDownload) {
+                                "Download failed. Check your connection and try again."
+                            } else {
+                                "Could not check for updates. Check your connection and try again."
+                            }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { UpdateChecker.openDownloadPage(context) },
+                            modifier = Modifier.fillMaxWidth(),
+                            border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.material3.MaterialTheme.colorScheme.primary),
+                        ) { Text("Open download page", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = {
+                                val u = s.update
+                                if (u == null) runCheck() else UpdateManager.download(u)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Retry") }
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { visible = false },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Close") }
+                    }
                 }
             }
         },
@@ -772,17 +794,7 @@ private fun CheckForUpdates() {
                     }
                 ) { Text(if (s.needPermission || askedPermission) "Open Settings" else "Install") }
 
-                is UpdateManager.State.Failed -> androidx.compose.foundation.layout.Column {
-                    androidx.compose.material3.TextButton(
-                        onClick = { UpdateChecker.openDownloadPage(context) }
-                    ) { Text("Open download page") }
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            val u = s.update
-                            if (u == null) runCheck() else UpdateManager.download(u)
-                        }
-                    ) { Text("Retry") }
-                }
+                is UpdateManager.State.Failed -> {}
 
                 is UpdateManager.State.Downloading -> androidx.compose.material3.TextButton(
                     onClick = { UpdateManager.cancelDownload() }
@@ -791,7 +803,7 @@ private fun CheckForUpdates() {
                 else -> {}
             }
         },
-        dismissButton = if (s is UpdateManager.State.Downloading) {
+        dismissButton = if (s is UpdateManager.State.Downloading || s is UpdateManager.State.Failed) {
             null
         } else {
             {
