@@ -63,6 +63,10 @@ add_tx "ADD EXPENSE" "3 0" "Transport" transport
 add_tx "ADD EXPENSE" "1 8" "Food & Drinks" food
 add_tx "ADD EXPENSE" "6 5" "Shopping" shopping
 ensure_home
+for i in 1 2 3 4; do
+  X=$(texts)
+  case "$X" in *prompt_dismiss*) python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2;; *) break;; esac
+done
 snap home
 adb shell input swipe 300 1700 300 900 400; sleep 2; snap home-more
 adb shell input swipe 300 900 300 1700 400; sleep 1
@@ -77,7 +81,10 @@ go_qa; snap quick-access
 go_qa; T Categories 3; snap categories
 go_qa; T "Planned Payments" 3; snap planned-payments
 go_qa; T "Savings goal" 3; snap savings-goal
-go_qa; T Reports 3; sleep 4; snap reports
+go_qa; T Reports 3; sleep 4; snap reports-empty
+T "Set Filter" 3; sleep 2; snap dbg-filter; python3 $U clickables 2>/dev/null | tee -a "$OUT/screens.txt"
+python3 $U tap-text2 Apply 2>&1 | tee -a "$OUT/screens.txt" || true
+sleep 4; snap reports
 go_qa; T Budgets 3; snap budgets
 go_qa; T Settings 3; sleep 3; snap settings
 adb logcat -d | grep -E "FATAL EXCEPTION" -A10 | head -30 > "$OUT/crash.txt"
