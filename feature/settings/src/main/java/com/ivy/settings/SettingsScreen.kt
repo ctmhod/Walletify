@@ -772,12 +772,17 @@ private fun CheckForUpdates() {
                     }
                 ) { Text(if (s.needPermission || askedPermission) "Open Settings" else "Install") }
 
-                is UpdateManager.State.Failed -> androidx.compose.material3.TextButton(
-                    onClick = {
-                        val u = s.update
-                        if (u == null) runCheck() else UpdateManager.download(u)
-                    }
-                ) { Text("Retry") }
+                is UpdateManager.State.Failed -> androidx.compose.foundation.layout.Column {
+                    androidx.compose.material3.TextButton(
+                        onClick = { UpdateChecker.openDownloadPage(context) }
+                    ) { Text("Open download page") }
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            val u = s.update
+                            if (u == null) runCheck() else UpdateManager.download(u)
+                        }
+                    ) { Text("Retry") }
+                }
 
                 is UpdateManager.State.Downloading -> androidx.compose.material3.TextButton(
                     onClick = { UpdateManager.cancelDownload() }
