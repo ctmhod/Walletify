@@ -58,7 +58,9 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
-          script: bash scripts/updatefallback.sh apk/*.apk out
+          script: |
+            bash scripts/updatefallback.sh apk/*.apk out
+            bash scripts/updatecheck.sh apk/*.apk out/update v0.1.68
       - uses: actions/upload-artifact@v4
         if: always()
         with:

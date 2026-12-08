@@ -722,94 +722,83 @@ private fun CheckForUpdates() {
     if (!visible) return
     val s = state
     if (s is UpdateManager.State.Idle) return
+    val needsPermission = (s as? UpdateManager.State.Ready)?.let { it.needPermission || askedPermission } == true
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { visible = false },
-        title = { Text(if ((s as? UpdateManager.State.Ready)?.let { it.needPermission || askedPermission } == true) "Allow installation" else "Check updates") },
+        title = { Text(if (needsPermission) "Allow installation" else "Check updates") },
         text = {
-            Column {
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
                 when (s) {
                     UpdateManager.State.Idle -> {}
                     UpdateManager.State.Checking -> Text("Checking for updates...")
                     UpdateManager.State.Latest -> Text("You are on the latest version")
                     is UpdateManager.State.Available -> Text("A new version is available")
-
                     is UpdateManager.State.Downloading -> {
                         Text("Downloading update... ${s.percent}%")
-                        Spacer(Modifier.height(12.dp))
                         androidx.compose.material3.LinearProgressIndicator(
                             progress = { s.percent / 100f },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-
                     is UpdateManager.State.Ready -> Text(
-                        if (s.needPermission || askedPermission) {
+                        if (needsPermission) {
                             "To install the update, allow Walletify to install other apps. Open Settings?"
                         } else {
                             "Ready to install"
                         }
                     )
-
-                    is UpdateManager.State.Failed -> androidx.compose.foundation.layout.Column(
-                        Modifier.fillMaxWidth(),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            if (s.wasDownload) {
-                                "Download failed. Check your connection and try again."
-                            } else {
-                                "Could not check for updates. Check your connection and try again."
-                            }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        androidx.compose.material3.Button(
-                            onClick = { UpdateChecker.openDownloadPage(context) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Open download page", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = {
-                                val u = s.update
-                                if (u == null) runCheck() else UpdateManager.download(u)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Retry") }
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { visible = false },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Close") }
+                    is UpdateManager.State.Failed -> Text(
+                        if (s.wasDownload) {
+                            "Download failed. Check your connection and try again."
+                        } else {
+                            "Could not check for updates. Check your connection and try again."
+                        }
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                // Same button style in every update state: main action filled, the rest framed, stacked full width.
+                when (s) {
+                    is UpdateManager.State.Available -> {
+                        UpdateMainButton("Download") { UpdateManager.download(s.update) }
+                        UpdateFramedButton("Close") { visible = false }
                     }
+                    is UpdateManager.State.Downloading -> UpdateFramedButton("Cancel") { UpdateManager.cancelDownload() }
+                    is UpdateManager.State.Ready -> {
+                        UpdateMainButton(if (needsPermission) "Open Settings" else "Install") {
+                            (context as? android.app.Activity)?.let(UpdateManager::install)
+                        }
+                        UpdateFramedButton(if (needsPermission) "Cancel" else "Close") { visible = false }
+                    }
+                    is UpdateManager.State.Failed -> {
+                        UpdateMainButton("Open download page") { UpdateChecker.openDownloadPage(context) }
+                        UpdateFramedButton("Retry") {
+                            val u = s.update
+                            if (u == null) runCheck() else UpdateManager.download(u)
+                        }
+                        UpdateFramedButton("Close") { visible = false }
+                    }
+                    else -> UpdateFramedButton("Close") { visible = false }
                 }
             }
         },
-        confirmButton = {
-            when (s) {
-                is UpdateManager.State.Available -> androidx.compose.material3.TextButton(
-                    onClick = { UpdateManager.download(s.update) }
-                ) { Text("Download") }
-
-                is UpdateManager.State.Ready -> androidx.compose.material3.TextButton(
-                    onClick = {
-                        (context as? android.app.Activity)?.let(UpdateManager::install)
-                    }
-                ) { Text(if (s.needPermission || askedPermission) "Open Settings" else "Install") }
-
-                is UpdateManager.State.Failed -> {}
-
-                is UpdateManager.State.Downloading -> androidx.compose.material3.TextButton(
-                    onClick = { UpdateManager.cancelDownload() }
-                ) { Text("Cancel") }
-
-                else -> {}
-            }
-        },
-        dismissButton = if (s is UpdateManager.State.Downloading || s is UpdateManager.State.Failed) {
-            null
-        } else {
-            {
-                androidx.compose.material3.TextButton(onClick = { visible = false }) { Text(if ((s as? UpdateManager.State.Ready)?.let { it.needPermission || askedPermission } == true) "Cancel" else "Close") }
-            }
-        },
+        confirmButton = {},
+        dismissButton = null,
     )
+}
+
+@Composable
+private fun UpdateMainButton(text: String, onClick: () -> Unit) {
+    androidx.compose.material3.Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun UpdateFramedButton(text: String, onClick: () -> Unit) {
+    androidx.compose.material3.OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(text) }
 }
 
 @Composable
