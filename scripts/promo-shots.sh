@@ -34,29 +34,27 @@ X=$(texts); case "$X" in *"Adjust your initial balance"*) adb shell input keyeve
 python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
 on_home || relaunch
 snap home-empty
-# --- deterministic add transaction ---
-add_tx() { # $1 type, $2 digits, $3 category (or NONE), $4 label
+# --- deterministic add transaction v5 ---
+add_tx() { # $1 type, $2 digits, $3 category, $4 label
   ensure_home
   adb shell input tap 540 2093; sleep 3
   T "$1" 3
   for d in $2; do T $d 1 || true; done
-  T Enter 3
-  if [ "$3" != "NONE" ]; then
-    T "$3" 2 || { adb shell input swipe 540 1600 540 1000 300; sleep 1; T "$3" 2; } || true
-  else
-    adb shell input keyevent 4; sleep 2
-  fi
-  sleep 1
-  X=$(texts)
-  case "$X" in
-    *"Add Tags"*|*"Add description"*) adb shell input tap 881 2128; sleep 3;;
-    *) echo "WARN $4: not on details after picker: $(echo "$X" | cut -c1-100)" | tee -a "$OUT/screens.txt";;
-  esac
-  X=$(texts)
-  case "$X" in
-    *"Add Tags"*|*"Add description"*) adb shell input tap 881 2128; sleep 3;;
-  esac
-  echo "after-$4: $(texts | cut -c1-120)" | tee -a "$OUT/screens.txt"
+  for try in 1 2; do
+    adb shell input tap 870 2170; sleep 4   # green Enter pill on the keypad
+    texts | grep -q "Choose category" && break
+  done
+  [ "$4" = income ] && snap dbg-income-picker
+  python3 $U tap-text2 "$3" 2>&1 | tee -a "$OUT/screens.txt"; sleep 3
+  for try in 1 2 3; do
+    X=$(texts)
+    case "$X" in
+      *"Add money to"*) python3 $U tap-text2 "Add" 2>&1 | tee -a "$OUT/screens.txt"; sleep 3;;
+      *) break;;
+    esac
+  done
+  X=$(texts); echo "after-$4: $(echo "$X" | cut -c1-120)" | tee -a "$OUT/screens.txt"
+  on_home || { echo "WARN $4: not home after add" | tee -a "$OUT/screens.txt"; relaunch; }
 }
 add_tx "ADD INCOME" "2 5 0 0" "Investments" income
 add_tx "ADD EXPENSE" "4 5" "Groceries" groceries

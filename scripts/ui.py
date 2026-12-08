@@ -44,6 +44,29 @@ if __name__ == '__main__':
             if t == want or (len(sys.argv) > 3 and want in t and not t.startswith('preview')):
                 tap(*center(n.get('bounds'))); print('tapped', t); sys.exit(0)
         print('notfound', want); sys.exit(1)
+    elif cmd == 'tap-text2':
+        want = sys.argv[2].lower()
+        parent = {id(c): p for p in root.iter('node') for c in p}
+        matches = [n for n in nodes(root)
+                   if (n.get('text') or n.get('content-desc') or '').lower() == want]
+        def canc(n):
+            while n is not None:
+                if n.get('clickable') == 'true':
+                    return n
+                n = parent.get(id(n))
+            return None
+        cands = []
+        for n in matches:
+            a = canc(n)
+            if a is not None:
+                cands.append(a)
+        if not cands:
+            cands = matches
+        if not cands:
+            print('notfound', want); sys.exit(1)
+        best = max(cands, key=lambda n: center(n.get('bounds'))[1])
+        tap(*center(best.get('bounds')))
+        print('tapped2', want, best.get('bounds')); sys.exit(0)
     elif cmd == 'tap-checkables':
         c = 0
         for n in nodes(root):
