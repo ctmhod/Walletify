@@ -98,7 +98,7 @@ adb logcat -c
 python3 $U tap-text "Open download page" && log "tapped Open download page" || log "FAIL could not tap it"
 sleep 5
 snap after-open-page
-adb logcat -d | grep -E "START u0|VIEW" | grep -i "ctmhod/Walletify/releases/latest" | head -3 > "$OUT/intent.txt"
+adb logcat -d | grep -E "START u0|VIEW" | grep -i "ctmhod.github.io/Walletify" | head -3 > "$OUT/intent.txt"
 [ -s "$OUT/intent.txt" ] && log "PASS the releases page was opened: $(head -c 200 $OUT/intent.txt)" || log "FAIL no VIEW intent for the releases page seen"
 adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi enable
 adb logcat -d | grep -E "FATAL EXCEPTION" -A10 | head -30 > "$OUT/crash.txt"
