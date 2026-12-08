@@ -38,7 +38,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
     python3 $U tap-text "Settings"; sleep 3
     for k in $(seq 1 14); do
       T=$(texts)
-      case "$T" in *"Check updates"*) return 0;; esac
+      case "$T" in *"Check updates"*) adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*55/100)) 300; sleep 1; return 0;; esac
       adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*37/100)) 350; sleep 1
     done
     return 1;;
@@ -69,7 +69,7 @@ to_settings() { # from a fresh launch: finish onboarding if needed, open Setting
   # scroll until "Check updates" is visible
   for k in $(seq 1 14); do
     T=$(texts)
-    case "$T" in *"Check updates"*) return 0;; esac
+    case "$T" in *"Check updates"*) adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*55/100)) 300; sleep 1; return 0;; esac
     adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*37/100)) 350; sleep 1
   done
   return 1
