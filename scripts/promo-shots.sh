@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Promo screenshots v2: dump-driven navigation. Dark theme, seeded wallet, clean shots.
+# Promo screenshots v3: verified add flow. Dark theme, seeded wallet, clean shots.
 set -u
 PKG=com.ctmhod.walletify; OUT="${1:-promo-out}"; U=scripts/ui.py; mkdir -p "$OUT"
 adb shell cmd uimode night yes || true
@@ -8,8 +8,7 @@ adb shell wm size 1080x2400; adb shell wm density 420
 n=0
 snap() { n=$((n+1)); adb exec-out screencap -p > "$OUT/$(printf %02d $n)-$1.png"; echo "== [$n $1] $(python3 $U texts | cut -c1-160)" | tee -a "$OUT/screens.txt"; }
 dumpc() { python3 $U clickables | tr '|' '\n' > "$OUT/$(printf %02d $n)-$1.clickables"; }
-T() { python3 $U tap-text "$1" 2>&1 | tee -a "$OUT/screens.txt"; sleep ${2:-2}; }
-# tap the clickable node nearest to (X,Y): tapnear X Y
+T() { python3 $U tap-text "$1" 2>&1 | tee -a "$OUT/screens.txt"; local rc=${PIPESTATUS[0]}; sleep ${2:-2}; return $rc; }
 tapnear() { python3 - "$1" "$2" <<'PYEOF'
 import subprocess, re, sys
 tx, ty = int(sys.argv[1]), int(sys.argv[2])
@@ -44,50 +43,51 @@ for k in $(seq 1 12); do
     *) sleep 3;;
   esac
 done
-sleep 2
-X=$(python3 $U texts)
-case "$X" in
-  *"Adjust your initial balance"*)
-    for d in 2 5 0 0; do T $d 1; done
-    T Enter 2; T Save 2; T Done 2; T Next 2;;
-esac
 sleep 3
+# if an initial-balance screen is up, just skip it
+X=$(python3 $U texts)
+case "$X" in *"Adjust your initial balance"*) T Skip 2; T Next 2; T Done 2; T Later 2;; esac
+sleep 2
 python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2
-snap home-empty; dumpc home-empty
-# --- add transactions, FAB located dynamically ---
-add_tx() { # $1=ADD INCOME|ADD EXPENSE  $2=digits  $3=category
-  tapnear 540 2125; sleep 2
+snap home-empty
+# --- verified add transaction ---
+add_tx() { # $1 type, $2 digits, $3 category, $4 label
+  tapnear 540 2093
   T "$1" 3
-  for d in $2; do T $d 1; done
-  T Enter 3
-  T "$3" 3
-  X=$(python3 $U texts); case "$X" in *"$3"*) T "$3" 2;; esac
-  T Add 3
+  for d in $2; do T $d 1 || true; done
+  snap "dbg-$4-amount"
+  T Enter 3 || T Set 3 || tapnear 900 2050
+  snap "dbg-$4-details"
+  T "Add category" 3 || tapnear 293 675
+  snap "dbg-$4-picker"
+  T "$3" 3 || true
+  sleep 1
+  T Add 3 || tapnear 881 2128
+  sleep 2
+  X=$(python3 $U texts); echo "after-$4: $(echo "$X" | cut -c1-120)" | tee -a "$OUT/screens.txt"
 }
-add_tx "ADD INCOME" "2 5 0 0" "Investments"
-add_tx "ADD EXPENSE" "4 5" "Groceries"
-add_tx "ADD EXPENSE" "1 2 0" "Bills & Fees"
-add_tx "ADD EXPENSE" "3 0" "Transport"
-add_tx "ADD EXPENSE" "1 8" "Food & Drinks"
-add_tx "ADD EXPENSE" "6 5" "Shopping"
+add_tx "ADD INCOME" "2 5 0 0" "Investments" income
+add_tx "ADD EXPENSE" "4 5" "Groceries" groceries
+add_tx "ADD EXPENSE" "1 2 0" "Bills & Fees" bills
+add_tx "ADD EXPENSE" "3 0" "Transport" transport
+add_tx "ADD EXPENSE" "1 8" "Food & Drinks" food
+add_tx "ADD EXPENSE" "6 5" "Shopping" shopping
 for k in 1 2 3; do python3 $U tap-text prompt_dismiss >/dev/null 2>&1; sleep 2; done
 snap home; dumpc home
 adb shell input swipe 300 1700 300 900 400; sleep 2; snap home-more
 adb shell input swipe 300 900 300 1700 400; sleep 1
-# add-expense sheet with keypad
-tapnear 540 2125; sleep 2; snap add-sheet; dumpc add-sheet
-T "ADD EXPENSE" 3; T 5; T 0; snap add-expense-keypad; dumpc keypad
-adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-# --- explore navigation: bottom-right wallet icon, month chevron, gear ---
-tapnear 846 2187; sleep 3; snap nav1; dumpc nav1
-adb shell input keyevent 4; sleep 2
-tapnear 961 251; sleep 3; snap nav2; dumpc nav2
-adb shell input keyevent 4; sleep 2
-# try to reach known pages by text from wherever we are
-for page in Categories "Planned Payments" Budgets Reports Settings; do
-  adb shell input keyevent 4; sleep 1
-  python3 $U tap-text "$page" >/dev/null 2>&1; sleep 3
-  snap "page-$(echo "$page" | tr ' ' '-')"; dumpc "page-$(echo "$page" | tr ' ' '-')"
-done
+# add-expense sheet + amount keypad
+tapnear 540 2093; sleep 2; snap add-sheet
+T "ADD EXPENSE" 3; T 5; T 0; snap add-expense-keypad
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
+# quick access pages
+go_qa() { tapnear 961 251; sleep 2; }
+go_qa; snap quick-access
+go_qa; T Categories 3; snap categories; adb shell input keyevent 4; sleep 2
+go_qa; T "Planned Payments" 3; snap planned-payments; adb shell input keyevent 4; sleep 2
+go_qa; T "Savings goal" 3; snap savings-goal; adb shell input keyevent 4; sleep 2
+go_qa; T Reports 3; sleep 4; snap reports; adb shell input keyevent 4; sleep 2
+go_qa; T Budgets 3; snap budgets; adb shell input keyevent 4; sleep 2
+go_qa; tapnear 970 428; sleep 3; snap settings
 adb logcat -d | grep -E "FATAL EXCEPTION" -A10 | head -30 > "$OUT/crash.txt"
 true
