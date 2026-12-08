@@ -158,6 +158,18 @@ object UpdateChecker {
         }
     }
 
+    /** Fallback for any failed update step: the page where the newest APK can be downloaded by hand. */
+    const val DOWNLOAD_PAGE = "https://github.com/$REPO/releases/latest"
+
+    fun openDownloadPage(context: android.content.Context) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+        }
+    }
+
     /** True when the app may request package installs without asking the user first. */
     fun canInstall(activity: Activity): Boolean =
         Build.VERSION.SDK_INT < 26 || activity.packageManager.canRequestPackageInstalls()

@@ -175,7 +175,12 @@ object UpdateManager {
             UpdateChecker.openInstallPermission(activity)
         } else {
             log("installer launched for ${s.update.tag}")
-            UpdateChecker.install(activity, apk)
+            try {
+                UpdateChecker.install(activity, apk)
+            } catch (e: Exception) {
+                log("installer could not start: ${e.message}")
+                _state.value = State.Failed(s.update, wasDownload = true)
+            }
         }
     }
 
@@ -193,7 +198,12 @@ object UpdateManager {
         val apk = apkFor(s.update.tag)
         if (apk.exists()) {
             log("permission granted, launching installer once")
-            UpdateChecker.install(activity, apk)
+            try {
+                UpdateChecker.install(activity, apk)
+            } catch (e: Exception) {
+                log("installer could not start: ${e.message}")
+                _state.value = State.Failed(s.update, wasDownload = true)
+            }
         }
     }
 
