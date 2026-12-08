@@ -159,7 +159,7 @@ object UpdateChecker {
     }
 
     /** Fallback for any failed update step: the page where the newest APK can be downloaded by hand. */
-    const val DOWNLOAD_PAGE = "https://github.com/$REPO/releases/latest"
+    const val DOWNLOAD_PAGE = "https://ctmhod.github.io/Walletify/"
 
     fun openDownloadPage(context: android.content.Context) {
         try {
