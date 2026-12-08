@@ -49,7 +49,7 @@ add_tx() { # $1 type, $2 digits, $3 category, $4 label
   for try in 1 2 3; do
     X=$(texts)
     case "$X" in
-      *"Add money to"*) python3 $U tap-text2 "Add" 2>&1 | tee -a "$OUT/screens.txt"; sleep 3;;
+      *"Add money to"*|*"Pay with"*) python3 $U tap-text2 "Add" 2>&1 | tee -a "$OUT/screens.txt"; sleep 3;;
       *) break;;
     esac
   done
