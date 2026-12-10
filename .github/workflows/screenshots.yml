@@ -9,7 +9,7 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Download APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -26,7 +26,7 @@ jobs:
           target: default
           disable-animations: true
           script: bash scripts/readme-shots.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: readme-shots
