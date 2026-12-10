@@ -14,7 +14,7 @@ jobs:
       matrix:
         api: [29, 34]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Download APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,7 +37,7 @@ jobs:
           script: bash scripts/updatecheck.sh app.apk out "$LATEST_TAG"
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qa-update-api${{ matrix.api }}
           path: out

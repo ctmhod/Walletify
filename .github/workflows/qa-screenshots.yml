@@ -423,7 +423,7 @@ jobs:
             adb logcat -d -v threadtime > logcat.txt || true
             grep -cE 'FATAL EXCEPTION|ANR in' logcat.txt || true
             ls shots | wc -l
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: walletify-screenshots
           path: |

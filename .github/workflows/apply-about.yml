@@ -7,7 +7,7 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Write files
         run: |
           base64 -d > feature/settings/src/main/java/com/ivy/settings/SettingsScreen.kt <<'B64_SETTINGS'
