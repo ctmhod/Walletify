@@ -18,7 +18,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p apks
-          gh release download "${{ inputs.tag }}" -p 'Walletify-v*.apk' -D apks
+          gh release download "${{ inputs.tag }}" -p 'Walletify.apk' -D apks
           ls -l apks
       - name: Enable KVM
         run: |
@@ -33,7 +33,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          script: python3 scripts/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Walletify-v*.apk | head -1)"
+          script: python3 scripts/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Walletify.apk | head -1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
