@@ -1,8 +1,6 @@
-# Walletify
+<p align="center"><img src="docs/icon.png" width="128" alt="Walletify app icon"></p>
 
-<p align="center">
-  <img src="docs/icon.png" width="128" alt="Walletify icon">
-</p>
+<h1 align="center">Walletify</h1>
 
 An offline money manager for Android. Your data stays on your device.
 
