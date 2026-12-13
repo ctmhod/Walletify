@@ -163,10 +163,15 @@ def open_settings():
 
 
 def onboard():
-    sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(12)
+    sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(14)
+    shot('00-launch')
+    log('texts: ' + texts()[:400])
     for _ in range(2):
         sh('shell', 'input', 'swipe', '540', '1800', '540', '600', '300'); time.sleep(1)
-    tap_bottom(); time.sleep(6)
+    shot('00b-scrolled')
+    tap_bottom(); time.sleep(7)
+    shot('01-after-agree')
+    log('texts: ' + texts()[:400])
     for _ in range(14):
         t = texts()
         if 'Adjust your initial balance' in t or 'No transactions' in t:
@@ -181,6 +186,7 @@ def onboard():
             tap_wait('Skip'); time.sleep(3)
         else:
             time.sleep(3)
+        log('step texts: ' + texts()[:300])
     log('onboarding done: ' + ('home reached' if ('No transactions' in texts() or 'Adjust your initial balance' in texts()) else 'NOT confirmed'))
 
 
