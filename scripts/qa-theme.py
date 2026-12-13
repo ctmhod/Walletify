@@ -177,9 +177,8 @@ def onboard():
         if 'Adjust your initial balance' in t or 'No transactions' in t:
             break
         if "What's your name" in t:
-            if not tap_wait('Next'):
-                tap_wait('Skip')
-            time.sleep(4)
+            # the step needs a name or the Skip at the top; Next alone does nothing
+            tap_wait('Skip'); time.sleep(4)
         elif 'Offline account' in t:
             tap_wait('Offline account'); time.sleep(5)
         elif 'Start fresh' in t:
