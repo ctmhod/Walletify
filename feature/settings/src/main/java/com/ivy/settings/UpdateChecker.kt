@@ -60,8 +60,22 @@ object UpdateChecker {
             val assets = rel.optJSONArray("assets")
             var update: Update? = null
             if (assets != null) {
-                // Prefer the APK for the device's own ABI (arm64 on most phones).
-                for (abi in Build.SUPPORTED_ABIS) {
+                // New releases ship ONE APK under one fixed name: Walletify.apk.
+                for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    val n = a.optString("name", "")
+                    if (n.equals("Walletify.apk", ignoreCase = true)) {
+                        update = Update(
+                            tag = tag,
+                            assetName = n,
+                            assetUrl = a.optString("browser_download_url"),
+                            sizeBytes = a.optLong("size"),
+                        )
+                        break
+                    }
+                }
+                // Then the APK for the device's own ABI (arm64 on most phones).
+                if (update == null) for (abi in Build.SUPPORTED_ABIS) {
                     for (i in 0 until assets.length()) {
                         val a = assets.getJSONObject(i)
                         val n = a.optString("name", "")

@@ -28,10 +28,10 @@ jobs:
           VER=$(grep '^version-name' gradle/libs.versions.toml | cut -d'"' -f2)
           mkdir out
           test "$(ls app/build/outputs/apk/release/*.apk | wc -l)" = "1"
-          cp app/build/outputs/apk/release/*.apk "out/Walletify-v$VER.apk"
+          cp app/build/outputs/apk/release/*.apk "out/Walletify.apk"
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1)
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          f="out/Walletify-v$VER.apk"
+          f="out/Walletify.apk"
           echo "== $f ($(stat -c%s "$f") bytes)"
           $APKSIGNER verify --print-certs "$f" | grep -E "SHA-256|Verifies"
           $AAPT dump badging "$f" | grep -E "^package|sdkVersion|native-code"
@@ -46,9 +46,9 @@ jobs:
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
-          One APK for every device: Walletify-v$VER.apk.
+          One APK for every device, always the same name: Walletify.apk.
 
-          New in v$VER: the Error log row has its own document icon instead of the one Contact developer wears. Everything below arrived in v0.1.70.
+          New in v$VER: every release now ships one APK under one fixed name, Walletify.apk, used by the download page and the in-app updater.
 
           v0.1.70: About is now the same list as the other apps, in this order: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (shown only when Android developer options are on). Share the app opens the system share sheet with a short description and the download page link. Privacy policy opens the app's own policy text. The version number is no longer shown in Settings, and the Releases screen it used to open is gone: Check for updates covers that.
 
@@ -56,5 +56,5 @@ jobs:
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
           NOTES
           sed -i 's/^ *//' notes.md
-          gh release create "$TAG" "out/Walletify-v$VER.apk" --target main --title "Walletify $TAG" --notes-file notes.md
+          gh release create "$TAG" "out/Walletify.apk" --target main --title "Walletify $TAG" --notes-file notes.md
           test "$(gh release view "$TAG" --json assets --jq '.assets|length')" = "1"
