@@ -108,30 +108,33 @@ def has(txt, scrolls=0):
 PKG = 'com.ctmhod.walletify'
 APK = sys.argv[1]
 
-def open_settings():
-    for _ in range(3):
-        sh('shell', 'input', 'tap', '632', '128'); time.sleep(3)
-        if tap_wait('Settings', tries=2, wait=2):
-            time.sleep(4)
-            return True
-    return False
+
+def texts():
+    return ' '.join(((n.get('text') or '') + ' ' + (n.get('content-desc') or '')) for n in nodes(dump()))
 
 
-def leave_settings():
-    sh('shell', 'input', 'keyevent', '4'); time.sleep(3)
-
-def set_theme(label):
-    if not open_settings():
-        return False
-    if not tap_text(label, scrolls=6):
-        return False
-    time.sleep(3)
-    return True
+def clickables():
+    out = []
+    for n in nodes(dump()):
+        if n.get('clickable') == 'true':
+            x, y = center(n.get('bounds'))
+            out.append((x, y, (n.get('text') or n.get('content-desc') or '-')))
+    return out
 
 
+def tap_bottom():
+    best = None
+    for n in nodes(dump()):
+        if n.get('clickable') == 'true' and (n.get('class') or '').endswith('View'):
+            x, y = center(n.get('bounds'))
+            if best is None or y > best[1]:
+                best = (x, y)
+    if best:
+        sh('shell', 'input', 'tap', str(best[0]), str(best[1])); log(f'tapped bottom {best}'); return True
+    log('FAIL no bottom clickable'); return False
 
 
-def tap_wait(txt, tries=10, wait=3):
+def tap_wait(txt, tries=8, wait=3):
     for _ in range(tries):
         root = dump()
         n = find_exact(root, txt) or find_text(root, txt)
@@ -141,27 +144,36 @@ def tap_wait(txt, tries=10, wait=3):
         time.sleep(wait)
     log(f'FAIL cannot tap {txt}'); return False
 
+
+def openmenu():
+    for x, y, label in clickables():
+        if x > 900 and y < 300:
+            sh('shell', 'input', 'tap', str(x), str(y)); log(f'tapped menu {label} at {x},{y}'); time.sleep(3)
+            return True
+    log('FAIL no top-right menu'); return False
+
+
+def open_settings():
+    if not openmenu():
+        return False
+    if not tap_wait('Settings', tries=3, wait=2):
+        return False
+    time.sleep(4)
+    return True
+
+
 def onboard():
-    sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(13)
+    sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(12)
     for _ in range(2):
-        scroll_down(0.85, 0.25)
-    best = None
-    for n in nodes(dump()):
-        if n.get('clickable') == 'true' and (n.get('class') or '').endswith('View'):
-            x, y = center(n.get('bounds'))
-            if best is None or y > best[1]:
-                best = (x, y)
-    if best:
-        sh('shell', 'input', 'tap', str(best[0]), str(best[1])); log('tapped agree'); time.sleep(6)
-    if not tap_wait('Offline account', tries=3, wait=2):
-        # the sign-in button sits at the middle of the screen on this emulator
-        sh('shell', 'input', 'tap', '360', '935'); log('tapped Offline account by position'); time.sleep(7)
-    tap_wait('Next'); time.sleep(5)
-    for _ in range(16):
-        t = ' '.join((n.get('text') or '') for n in nodes(dump()))
+        sh('shell', 'input', 'swipe', '540', '1800', '540', '600', '300'); time.sleep(1)
+    tap_bottom(); time.sleep(6)
+    for _ in range(14):
+        t = texts()
         if 'Adjust your initial balance' in t or 'No transactions' in t:
             break
-        if 'Start fresh' in t:
+        if 'Offline account' in t:
+            tap_wait('Offline account'); time.sleep(5)
+        elif 'Start fresh' in t:
             tap_wait('Start fresh'); time.sleep(3)
         elif 'Set currency' in t:
             tap_wait('Set'); time.sleep(3)
@@ -169,30 +181,38 @@ def onboard():
             tap_wait('Skip'); time.sleep(3)
         else:
             time.sleep(3)
-    log('onboarding done')
+    log('onboarding done: ' + ('home reached' if ('No transactions' in texts() or 'Adjust your initial balance' in texts()) else 'NOT confirmed'))
+
+
+def set_theme(label):
+    if not open_settings():
+        return False
+    if not tap_wait(label, tries=10, wait=2):
+        return False
+    time.sleep(3)
+    return True
+
 
 def capture(prefix):
-    leave_settings()
+    sh('shell', 'input', 'keyevent', '4'); time.sleep(2)
     sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
     sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(12)
-    foc = sh('shell', 'dumpsys', 'activity', 'activities').decode()
-    log('PASS app in front' if PKG in foc else 'FAIL app not in front')
     shot(f'{prefix}-1-main')
     open_settings(); time.sleep(2)
     shot(f'{prefix}-2-settings')
-    for _ in range(4):
-        scroll_down()
+    for _ in range(6):
+        sh('shell', 'input', 'swipe', '540', '1700', '540', '700', '300'); time.sleep(1)
     shot(f'{prefix}-3-about')
 
 
 sh('wait-for-device')
-sh('shell', 'wm', 'size', '720x1560') if '33' == '33' else None
-sh('shell', 'wm', 'density', '320') if '33' == '33' else None
+sh('shell', 'wm', 'size', '1080x2400')
+sh('shell', 'wm', 'density', '420')
 out = sh('install', '-r', APK).decode()
 log('install: ' + (out.strip().splitlines()[-1] if out.strip() else 'no output'))
 onboard()
 for label, prefix in (('Light', 'light'), ('Dark', 'dark')):
     log(f'--- setting {label}')
-    set_theme(label)
-    capture(prefix)
+    if set_theme(label):
+        capture(prefix)
 log('DONE')
