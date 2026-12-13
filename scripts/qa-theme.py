@@ -159,8 +159,10 @@ def onboard():
 
 def capture(prefix):
     leave_settings()
-    sh('shell', 'am', 'force-stop', PKG); time.sleep(1)
-    sh('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(11)
+    sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
+    sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1'); time.sleep(12)
+    foc = sh('shell', 'dumpsys', 'activity', 'activities').decode()
+    log('PASS app in front' if PKG in foc else 'FAIL app not in front')
     shot(f'{prefix}-1-main')
     open_settings(); time.sleep(2)
     shot(f'{prefix}-2-settings')
