@@ -33,7 +33,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          script: python3 ci/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Walletify-v*.apk | head -1)"
+          script: python3 scripts/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Walletify-v*.apk | head -1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
