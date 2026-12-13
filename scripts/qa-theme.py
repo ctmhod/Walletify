@@ -153,7 +153,9 @@ def onboard():
                 best = (x, y)
     if best:
         sh('shell', 'input', 'tap', str(best[0]), str(best[1])); log('tapped agree'); time.sleep(6)
-    tap_wait('Offline account'); time.sleep(6)
+    if not tap_wait('Offline account', tries=3, wait=2):
+        # the sign-in button sits at the middle of the screen on this emulator
+        sh('shell', 'input', 'tap', '360', '935'); log('tapped Offline account by position'); time.sleep(7)
     tap_wait('Next'); time.sleep(5)
     for _ in range(16):
         t = ' '.join((n.get('text') or '') for n in nodes(dump()))
