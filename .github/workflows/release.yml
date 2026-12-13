@@ -48,7 +48,7 @@ jobs:
 
           One APK for every device: Walletify-v$VER.apk.
 
-          New in v$VER: About is now the same list as the other apps, in this order: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (shown only when Android developer options are on). Share the app opens the system share sheet with a short description and the download page link. Privacy policy opens the app's own policy text. The version number is no longer shown in Settings.
+          New in v$VER: About is now the same list as the other apps, in this order: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (shown only when Android developer options are on). Share the app opens the system share sheet with a short description and the download page link. Privacy policy opens the app's own policy text. The version number is no longer shown in Settings, and the Releases screen it used to open is gone: Check for updates covers that.
 
           Requires Android 10 (API 29) or newer.
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
