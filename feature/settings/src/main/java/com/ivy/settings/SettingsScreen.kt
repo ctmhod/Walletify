@@ -212,18 +212,6 @@ private fun BoxWithConstraintsScope.UI(
             ) {
                 Spacer(Modifier.weight(1f))
 
-                val rootScreen = rootScreen()
-                Text(
-                    modifier = Modifier.clickable {
-                        nav.navigateTo(ReleasesScreen)
-                    },
-                    text = "${rootScreen.buildVersionName} (${rootScreen.buildVersionCode})",
-                    style = UI.typo.nC.style(
-                        color = UI.colors.gray,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
-
                 Spacer(Modifier.width(32.dp))
             }
             // onboarding toolbar include paddingBottom 16.dp
@@ -427,6 +415,14 @@ private fun BoxWithConstraintsScope.UI(
             Spacer(Modifier.height(12.dp))
 
             ContactDeveloper()
+
+            Spacer(Modifier.height(12.dp))
+
+            ShareApp()
+
+            Spacer(Modifier.height(12.dp))
+
+            PrivacyPolicy()
 
             Spacer(Modifier.height(12.dp))
 
@@ -687,7 +683,7 @@ private fun CheckForUpdates() {
 
     SettingsDefaultButton(
         icon = R.drawable.ic_refresh,
-        text = "Check updates",
+        text = "Check for updates",
         iconPadding = 8.dp,
         description = "Look for a newer version and install it",
     ) {
@@ -819,7 +815,7 @@ private fun ReportBug() {
     val uriHandler = LocalUriHandler.current
     SettingsDefaultButton(
         icon = R.drawable.ic_vue_dev_arrow,
-        text = "Report issue",
+        text = "Report an issue",
         iconPadding = 10.dp,
         description = "github.com/ctmhod/Walletify/issues",
     ) {
@@ -836,6 +832,69 @@ private fun ContactDeveloper() {
         description = "@ctmhod on Telegram",
     ) {
         rootActivity.openUrlInBrowser(Constants.URL_IVY_TELEGRAM_INVITE)
+    }
+}
+
+@Composable
+private fun ShareApp() {
+    val context = LocalContext.current
+    SettingsDefaultButton(
+        icon = R.drawable.ic_share,
+        text = "Share the app",
+        iconPadding = 10.dp,
+        description = "Send the download link",
+    ) {
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                android.content.Intent.EXTRA_TEXT,
+                "Walletify: a money tracker for Android that keeps your records on your phone. " +
+                        UpdateChecker.DOWNLOAD_PAGE
+            )
+        }
+        try {
+            context.startActivity(android.content.Intent.createChooser(send, "Share the app"))
+        } catch (_: Throwable) { }
+    }
+}
+
+@Composable
+private fun PrivacyPolicy() {
+    var show by remember { mutableStateOf(false) }
+    SettingsDefaultButton(
+        icon = R.drawable.ic_vue_security_shield,
+        text = "Privacy policy",
+        description = "What Walletify does with your data",
+    ) {
+        show = true
+    }
+    if (show) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text("Privacy policy") },
+            text = {
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                ) {
+                    Text(
+                        text = "Walletify collects nothing about you. There is no account, no analytics " +
+                                "and no advertising.\n\n" +
+                                "Your transactions, accounts, budgets and settings stay in this phone's " +
+                                "storage. A backup you make is saved wherever you choose to save it.\n\n" +
+                                "The app uses the network for two things: currency exchange rates from " +
+                                "public rate services, and checking GitHub for a newer version.\n\n" +
+                                "Nothing is sent to the developer.",
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                    )
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { show = false }) { Text("Close") }
+            },
+            dismissButton = null,
+        )
     }
 }
 

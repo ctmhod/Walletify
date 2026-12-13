@@ -48,7 +48,7 @@ jobs:
 
           One APK for every device: Walletify-v$VER.apk.
 
-          New in v$VER: Walletify now ships as a single APK that installs on phones, tablets and emulators (arm64-v8a, armeabi-v7a and x86_64). There are no per-processor files any more. Nothing else changed.
+          New in v$VER: About is now the same list as the other apps, in this order: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (shown only when Android developer options are on). Share the app opens the system share sheet with a short description and the download page link. Privacy policy opens the app's own policy text. The version number is no longer shown in Settings.
 
           Requires Android 10 (API 29) or newer.
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
