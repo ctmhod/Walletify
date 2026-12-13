@@ -85,9 +85,17 @@ def tap_node(n):
     sh('shell', 'input', 'tap', str(x), str(y))
 
 
+def find_exact(root, txt):
+    for n in nodes(root):
+        if (n.get('text') or '').strip() == txt:
+            return n
+    return None
+
+
 def tap_text(txt, scrolls=0):
     for i in range(scrolls + 1):
-        n = find_text(dump(), txt)
+        root = dump()
+        n = find_exact(root, txt) or find_text(root, txt)
         if n is not None:
             tap_node(n); log(f'tapped {txt}'); return True
         if i < scrolls:
@@ -141,16 +149,15 @@ log('install: ' + (out.strip().splitlines()[-1] if out.strip() else 'no output')
 sh('shell', 'am', 'force-stop', PKG)
 time.sleep(2)
 sh('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
-time.sleep(12)
+time.sleep(13)
 shot('01-first-launch')
 
 for _ in range(2):
     scroll_down(0.85, 0.25)
-tap_bottom(); time.sleep(5)
+tap_bottom(); time.sleep(6)
 tap_text('Offline account'); time.sleep(5)
-sh('shell', 'input', 'text', 'Mahmoud'); time.sleep(1)
 tap_text('Next'); time.sleep(4)
-for _ in range(14):
+for _ in range(16):
     t = ' '.join(texts(dump()))
     if 'Adjust your initial balance' in t or 'No transactions' in t:
         break
