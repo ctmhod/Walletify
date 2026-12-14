@@ -184,7 +184,8 @@ def onboard():
         elif 'Start fresh' in t:
             tap_wait('Start fresh'); time.sleep(3)
         elif 'Set currency' in t:
-            tap_wait('Set'); time.sleep(3)
+            # the Set button sits at the very bottom; tap the lowest clickable instead of the text
+            tap_bottom(); time.sleep(4)
         elif 'Add accounts' in t or 'Add categories' in t:
             tap_wait('Skip'); time.sleep(3)
         else:
