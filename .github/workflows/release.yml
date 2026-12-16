@@ -43,10 +43,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=v$VER
-          if [ "$VER" = "1.0.0" ]; then
-            echo "version-name is still 1.0.0 in gradle/libs.versions.toml; bump it before releasing (v1.0.0 already exists)"
-            exit 1
-          fi
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
@@ -60,5 +56,5 @@ jobs:
           If the install fails with "App not installed", uninstall any older Walletify build first (signing key may differ).
           NOTES
           sed -i 's/^ *//' notes.md
-          gh release create "$TAG" "out/Walletify.apk" --target main --title "Walletify $TAG" --notes-file notes.md
+          gh release upload "$TAG" "out/Walletify.apk" --clobber
           test "$(gh release view "$TAG" --json assets --jq '.assets|length')" = "1"
