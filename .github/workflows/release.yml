@@ -43,6 +43,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=v$VER
+          if [ "$VER" = "1.0.0" ]; then
+            echo "version-name is still 1.0.0 in gradle/libs.versions.toml; bump it before releasing (v1.0.0 already exists)"
+            exit 1
+          fi
           cat > notes.md <<NOTES
           Walletify v$VER, an offline money manager for Android.
 
