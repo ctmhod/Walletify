@@ -27,13 +27,9 @@ android {
     }
 
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("../debug.jks")
-            storePassword = "IVY7834!DEbug"
-            keyAlias = "debug"
-            keyPassword = "IVY7834!DEbug"
-        }
-
+        // Debug builds are signed with the standard Android debug key that the Gradle plugin
+        // generates on the build machine (~/.android/debug.keystore). No key or password is
+        // stored in this repository.
         create("release") {
             storeFile = file("../sign.jks")
             storePassword = System.getenv("SIGNING_STORE_PASSWORD")

@@ -40,7 +40,7 @@ jobs:
           echo "VER=$VER" >> $GITHUB_ENV
       - name: Publish release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           TAG=v$VER
           cat > notes.md <<NOTES
